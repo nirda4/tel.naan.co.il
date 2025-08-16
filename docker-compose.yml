@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: tel_naan_postgres
+    environment:
+      POSTGRES_DB: tel_naan_db
+      POSTGRES_USER: tel_naan_user
+      POSTGRES_PASSWORD: tel_naan_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/init:/docker-entrypoint-initdb.d
+    networks:
+      - tel_naan_network
+    restart: unless-stopped
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: tel_naan_pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@tel.naan.co.il
+      PGADMIN_DEFAULT_PASSWORD: admin123
+    ports:
+      - "8080:80"
+    depends_on:
+      - postgres
+    networks:
+      - tel_naan_network
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+
+networks:
+  tel_naan_network:
+    driver: bridge
